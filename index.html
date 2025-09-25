@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Prototype with Sign In/Up Form</title>
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family:'Montserrat',sans-serif; background:#f0f2f5; display:flex; flex-direction:column; min-height:100vh; padding:20px; }
+header { background:linear-gradient(90deg,#4CAF50,#2E7D32); color:#fff; padding:50px 20px; text-align:center; position:relative; border-radius:12px; margin-bottom:30px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+header h1 { font-size:2.8em; margin-bottom:20px; text-shadow:2px 2px 4px rgba(0,0,0,0.3); }
+#signUpBtn { position:absolute; top:30px; right:30px; padding:12px 30px; font-size:1em; border:none; border-radius:8px; background:#fff; color:#4CAF50; cursor:pointer; transition:all .3s ease; font-weight:bold; box-shadow:0 4px 8px rgba(0,0,0,0.2); }
+#signUpBtn:hover { background:#f5f5f5; transform:translateY(-3px); box-shadow:0 6px 12px rgba(0,0,0,0.25); }
+#signUpBtn:active { transform:translateY(0); }
+.signin-text { margin-top:10px; text-align:center; font-size:14px; }
+.signin-text button { background:none; border:none; color:#fff; font-weight:bold; cursor:pointer; text-decoration:underline; }
+
+section { padding:40px; max-width:900px; margin:0 auto 30px; background:#fff; border-radius:12px; box-shadow:0 8px 16px rgba(0,0,0,0.1); flex:1; width:100%; }
+h2 { color:#2E7D32; margin-bottom:25px; text-align:center; font-size:2em; }
+#wishInput { padding:15px; border:2px solid #ddd; border-radius:8px; width:100%; margin-bottom:15px; font-size:16px; transition:border-color .3s; }
+#wishInput:focus { border-color:#4CAF50; outline:none; }
+#addWishBtn { padding:15px 30px; background:#4CAF50; color:#fff; border:none; border-radius:8px; cursor:pointer; transition:.3s; font-size:16px; font-weight:bold; display:block; width:100%; margin-bottom:25px; }
+#addWishBtn:hover { background:#3e8e41; transform:translateY(-2px); box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+#wishList { list-style-type:none; }
+#wishList li { padding:15px; background:#f9f9f9; border-radius:8px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; border-left:4px solid #4CAF50; transition:.3s; }
+#wishList li:hover { background:#e8f5e9; transform:translateX(5px); }
+
+footer { background:#2E7D32; color:#fff; padding:25px; text-align:center; border-radius:12px; margin-top:20px; box-shadow:0 -4px 12px rgba(0,0,0,0.1); }
+
+#modalBg { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.6); backdrop-filter:blur(5px); z-index:1000; justify-content:center; align-items:center; padding:20px; }
+#modal { background:#fff; border-radius:12px; width:100%; max-width:800px; min-height:480px; position:relative; box-shadow:0 20px 40px rgba(0,0,0,.3); overflow:hidden; }
+#modalClose { position:absolute; top:15px; right:20px; font-size:28px; cursor:pointer; color:#555; z-index:1001; background:rgba(255,255,255,.8); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:.3s; }
+#modalClose:hover { color:#ff4757; transform:scale(1.1); background:rgba(255,255,255,.9); }
+
+.container { background:#fff; position:relative; overflow:hidden; width:100%; height:100%; min-height:480px; }
+.form-container { position:absolute; top:0; height:100%; transition:all .6s ease-in-out; width:50%; display:flex; align-items:center; justify-content:center; }
+.sign-in-container { left:0; z-index:2; opacity:1; }
+.container.right-panel-active .sign-in-container { transform:translateX(100%); opacity:0; z-index:1; }
+.sign-up-container { left:0; opacity:0; z-index:1; }
+.container.right-panel-active .sign-up-container { transform:translateX(100%); opacity:1; z-index:2; animation:show .6s; }
+@keyframes show { 0%,49.99% { opacity:0; z-index:1; } 50%,100% { opacity:1; z-index:5; } }
+
+.overlay-container { position:absolute; top:0; left:50%; width:50%; height:100%; overflow:hidden; transition:transform .6s ease-in-out; z-index:100; }
+.container.right-panel-active .overlay-container { transform:translateX(-100%); }
+.overlay { background:linear-gradient(to right,#4CAF50,#2E7D32); background-repeat:no-repeat; background-size:cover; background-position:0 0; color:#fff; position:relative; left:-100%; height:100%; width:200%; transform:translateX(0); transition:transform .6s ease-in-out; }
+.container.right-panel-active .overlay { transform:translateX(50%); }
+.overlay-panel { position:absolute; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:0 40px; text-align:center; top:0; height:100%; width:50%; transform:translateX(0); transition:transform .6s ease-in-out; }
+.overlay-left { transform:translateX(-20%); }
+.container.right-panel-active .overlay-left { transform:translateX(0); }
+.overlay-right { right:0; transform:translateX(0); }
+.container.right-panel-active .overlay-right { transform:translateX(20%); }
+
+form { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 50px; height:100%; text-align:center; width:100%; }
+form h1 { margin-bottom:20px; color:#2E7D32; font-weight:bold; font-size:28px; }
+input { background-color:#f8f8f8; border:2px solid #ddd; border-radius:8px; padding:15px 20px; margin:10px 0; width:100%; font-size:16px; transition:border-color .3s; }
+input:focus { border-color:#4CAF50; outline:none; box-shadow:0 0 8px rgba(76,175,80,.3); }
+button.form-btn { background:#4CAF50; border:none; border-radius:25px; padding:15px 50px; color:#fff; font-weight:bold; font-size:16px; cursor:pointer; transition:.3s; margin-top:20px; letter-spacing:1px; text-transform:uppercase; }
+button.form-btn:hover { background:#3e8e41; transform:translateY(-3px); box-shadow:0 5px 15px rgba(0,0,0,.2); }
+
+@media (max-width:768px) {
+    .form-container { width:100%; }
+    .overlay-container { display:none; }
+    .sign-up-container, .sign-in-container { width:100%; }
+    .container.right-panel-active .sign-in-container { transform:translateX(100%); }
+    .container.right-panel-active .sign-up-container { transform:translateX(0); }
+    header h1 { font-size:2.2em; }
+    #signUpBtn { position:relative; top:0; right:0; margin-top:20px; }
+    .signin-text{display: block;}
+}
+
+#toast { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#4CAF50; color:#fff; padding:15px 30px; border-radius:8px; font-size:16px; box-shadow:0 4px 12px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .5s, transform .5s; z-index:2000; }
+#toast.show { opacity:1; transform:translateX(-50%) translateY(-20px); }
+.signin-text{display: none;}
+</style>
+</head>
+<body>
+<header>
+    <h1>Website Prototype</h1>
+    <button id="signUpBtn">Sign Up</button>
+    <div class="signin-text">
+        Есть аккаунт? <button id="signInBtnHeader">Sign In</button>
+    </div>
+</header>
+
+<section id="wishlistSection">
+    <h2>Wishlist</h2>
+    <input type="text" id="wishInput" placeholder="What would you like to add to your wishlist?">
+    <button id="addWishBtn">Add to Wishlist</button>
+    <ul id="wishList"></ul>
+</section>
+
+<footer>
+    <p>© 2025 Project Prototype. All rights reserved.</p>
+</footer>
+
+<!-- Modal -->
+<div id="modalBg">
+    <div id="modal">
+        <span id="modalClose">&times;</span>
+        <div class="container" id="containerForm">
+            <div class="form-container sign-up-container">
+                <form>
+                    <h1>Create Account</h1>
+                    <span>or use your email for registration</span>
+                    <input type="text" placeholder="Name" />
+                    <input type="email" placeholder="Email" />
+                    <input type="password" placeholder="Password" />
+                    <button class="form-btn">Sign Up</button>
+                </form>
+            </div>
+
+            <div class="form-container sign-in-container">
+                <form>
+                    <h1>Sign in</h1>
+                    <span>or use your account</span>
+                    <input type="email" placeholder="Email" />
+                    <input type="password" placeholder="Password" />lo
+                    <button class="form-btn">Sign In</button>
+                </form>
+            </div>
+
+            <div class="overlay-container">
+                <div class="overlay">
+                    <div class="overlay-panel overlay-left">
+                        <h1>Welcome Back!</h1>
+                        <p>To keep connected with us please login with your personal info</p>
+                        <button class="form-btn ghost" id="signIn">Sign In</button>
+                    </div>
+                    <div class="overlay-panel overlay-right">
+                        <h1>Hello, Friend!</h1>
+                        <p>Enter your personal details and start your journey with us</p>
+                        <button class="form-btn ghost" id="signUp">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// DOM элементы
+const signUpBtn = document.getElementById('signUpBtn');
+const signInBtnHeader = document.getElementById('signInBtnHeader');
+const modalBg = document.getElementById('modalBg');
+const modalClose = document.getElementById('modalClose');
+const body = document.body;
+const containerForm = document.getElementById('containerForm');
+
+// Кнопка Sign Up в шапке
+signUpBtn.addEventListener('click', () => {
+    modalBg.style.display = 'flex';
+    body.style.overflow = 'hidden';
+    containerForm.classList.add("right-panel-active");
+});
+
+// Кнопка Sign In под шапкой
+signInBtnHeader.addEventListener('click', () => {
+    modalBg.style.display = 'flex';
+    body.style.overflow = 'hidden';
+    containerForm.classList.remove("right-panel-active");
+});
+
+// Закрытие модалки
+modalClose.addEventListener('click', () => {
+    modalBg.style.display = 'none';
+    body.style.overflow = 'auto';
+});
+modalBg.addEventListener('click', e => {
+    if(e.target === modalBg) {
+        modalBg.style.display = 'none';
+        body.style.overflow = 'auto';
+    }
+});
+
+// Переключение через overlay
+document.getElementById('signUp').addEventListener('click', () => {
+    containerForm.classList.add("right-panel-active");
+});
+document.getElementById('signIn').addEventListener('click', () => {
+    containerForm.classList.remove("right-panel-active");
+});
+
+// Wishlist
+const wishInput = document.getElementById('wishInput');
+const addWishBtn = document.getElementById('addWishBtn');
+const wishList = document.getElementById('wishList');
+
+addWishBtn.addEventListener('click', () => {
+    const val = wishInput.value.trim();
+    if(!val) return;
+    const li = document.createElement('li');
+    li.textContent = val;
+    const deleteBtn = document.createElement('button');
+    deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+    deleteBtn.style.background = 'transparent';
+    deleteBtn.style.border = 'none';
+    deleteBtn.style.cursor = 'pointer';
+    deleteBtn.style.color = '#ff4757';
+    deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wishList.removeChild(li);
+    });
+    li.appendChild(deleteBtn);
+    wishList.appendChild(li);
+    wishInput.value = '';
+    wishInput.focus();
+});
+wishInput.addEventListener('keypress', (e) => {
+    if(e.key==='Enter') addWishBtn.click();
+});
+
+// Toast
+function showToast(message, success=true){
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.style.background = success ? '#4CAF50' : '#ff4757';
+    toast.classList.add('show');
+    setTimeout(()=>{ toast.classList.remove('show'); },3000);
+}
+</script>
+</body>
+</html>
